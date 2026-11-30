@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { isAdmin } from '@/lib/admin-access'
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -38,13 +40,14 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const user = data?.claims
 
-  // proxy.ts only runs this for /admin. Every signed-in account is an admin,
-  // so public sign-ups must stay off in Supabase Auth.
-  if (!user || user.is_anonymous) {
+  // proxy.ts only runs this for /admin. Only accounts whose app_metadata lists
+  // Carnival are admins (see lib/admin-access.ts); other apps share these logins.
+  if (!isAdmin(user)) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
     url.search = ''
     url.searchParams.set('next', request.nextUrl.pathname + request.nextUrl.search)
+    if (user && !user.is_anonymous) url.searchParams.set('error', 'not-admin')
     const redirect = NextResponse.redirect(url)
     supabaseResponse.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie))
     return redirect

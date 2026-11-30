@@ -14,7 +14,12 @@ export function getDb() {
     if (!url || !key) {
       throw new Error("Supabase is not configured");
     }
+    // Carnival's tables live in their own schema once the Supabase project is
+    // shared with other apps (SUPABASE_DB_SCHEMA=cos); "public" until then.
     globalForDb.carnivalDb = createClient(url, key, {
+      // The client is untyped (no generated Database), so naming the schema "public"
+      // to the type checker changes nothing at runtime.
+      db: { schema: (process.env.SUPABASE_DB_SCHEMA ?? "public") as "public" },
       auth: { persistSession: false, autoRefreshToken: false },
     });
   }
