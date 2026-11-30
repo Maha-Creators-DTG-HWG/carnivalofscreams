@@ -24,7 +24,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/auth/login
           <h1 className="font-heading mt-4 text-3xl tracking-[0.14em] text-white">Admin</h1>
         </div>
         <LoginForm
-          initialError={error === "link" ? "That link has expired or was already used. Ask for a new invite." : null}
+          initialError={
+            error === "link"
+              ? "That link has expired or was already used. Ask for a new invite."
+              : error === "not-admin"
+                ? "This account doesn't have access to the Carnaval admin. Ask an admin to add you."
+                : null
+          }
         />
       </div>
     </main>
