@@ -52,6 +52,17 @@ export default async function MidtransPage({ searchParams }: PageProps<"/admin/m
         </dl>
       </PageHeader>
 
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/12 py-4">
+        <a
+          href="/admin/midtrans/export"
+          download
+          className="btn-press inline-flex h-10 items-center bg-white px-4 text-[13px] text-ink"
+        >
+          Export paid transactions (CSV)
+        </a>
+        <p className="text-[13px] text-white/55">Every payment Midtrans reported as successful. Opens in Excel or Google Sheets.</p>
+      </div>
+
       {/* Rows render here on the server; the Everything/Webhooks switch only
           picks which of them to show, in the browser. */}
       <CallbackList
